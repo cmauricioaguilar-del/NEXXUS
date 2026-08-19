@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ecosistema Nexxus</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #091929;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      font-family: 'Arial Narrow', 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    /* ── container ── */
+    .ecosystem {
+      position: relative;
+      width: 900px;
+      height: 750px;
+      flex-shrink: 0;
+    }
+
+    /* ── header ── */
+    .ecosystem__header {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      color: #7a9ab8;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ecosystem__header::before {
+      content: '';
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: #7a9ab8;
+      flex-shrink: 0;
+    }
+
+    /* ── center node ── */
+    .center {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      left: 355px;   /* center x = 450 */
+      top: 295px;    /* center y = 390 */
+      border-radius: 50%;
+      background: radial-gradient(circle at 42% 38%, #1e4488 0%, #0c2040 70%);
+      border: 2.5px solid #c8a227;
+      box-shadow:
+        0 0 0 8px rgba(200,162,39,.10),
+        0 0 40px rgba(8,25,55,.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .center__name {
+      color: #c8a227;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+    .center__sub {
+      color: #5a88aa;
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    /* ── generic box ── */
+    .box {
+      position: absolute;
+      background: #0c2040;
+      border: 1.5px solid #1a3a70;
+      color: #d8eaf8;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 8px;
+      line-height: 1.45;
+    }
+    .box--gold {
+      border-color: #c8a227;
+      border-width: 2px;
+      font-size: 9px;
+      letter-spacing: 1px;
+    }
+
+    /* ── hexagon ── */
+    .hex {
+      position: absolute;
+      background: #267028;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    /* ── SVG dashed lines (overlay) ── */
+    .lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .lines line {
+      stroke: #2a5888;
+      stroke-width: 1.5;
+      stroke-dasharray: 8 5;
+    }
+  </style>
+</head>
+<body>
+<div class="ecosystem">
+
+  <!-- HEADER -->
+  <div class="ecosystem__header">Ecosistema Nexxus</div>
+
+  <!--
+    COORDINATE REFERENCE
+    ─────────────────────────────────────────
+    Container  : 900 × 750 px
+    Center node: left=355, top=295, 190×190
+    Center x   : 450   (all top/bottom items centered here)
+    Center y   : 390   (all left/right items centered here)
+    ─────────────────────────────────────────
+  -->
+
+  <!-- SVG DASHED CONNECTING LINES -->
+  <svg class="lines" viewBox="0 0 900 750" xmlns="http://www.w3.org/2000/svg">
+    <!-- Top: LOGÍSTICA bottom (272) → center top (295) -->
+    <line x1="450" y1="272" x2="450" y2="295"/>
+    <!-- Bottom: center bottom (485) → CONTROL DE GESTIÓN top (510) -->
+    <line x1="450" y1="485" x2="450" y2="510"/>
+    <!-- Left: EVAL.DESEMP. right edge (337) → center left (355) -->
+    <line x1="337" y1="390" x2="355" y2="390"/>
+    <!-- Right: center right (545) → ERP left edge (563) -->
+    <line x1="545" y1="390" x2="563" y2="390"/>
+  </svg>
+
+  <!-- ═══════════════ CENTER NODE ═══════════════ -->
+  <div class="center">
+    <span class="center__name">NEXXUS</span>
+    <span class="center__sub">Consulting</span>
+  </div>
+
+  <!-- ═══════════════ TOP BRANCH ═══════════════ -->
+  <!--
+    All items centered at x=450.
+    Stack (bottom-up): LOGÍSTICA → GET POINT → GETPOINT.CL
+  -->
+
+  <!-- GETPOINT.CL label (top=74, bottom=110) -->
+  <div class="box box--gold" style="width:155px; height:36px; left:373px; top:74px;">
+    GETPOINT.CL
+  </div>
+
+  <!-- GET POINT hexagon (top=121, bottom=213, center-x=450) -->
+  <div class="hex" style="width:82px; height:92px; left:409px; top:121px;">
+    GET<br>POINT
+  </div>
+
+  <!-- LOGÍSTICA box (top=222, bottom=272, center-x=450) -->
+  <div class="box" style="width:170px; height:50px; left:365px; top:222px;">
+    LOGÍSTICA
+  </div>
+
+  <!-- ═══════════════ BOTTOM BRANCH ═══════════════ -->
+  <!--
+    All items centered at x=450.
+    Stack (top-down): CONTROL DE GESTIÓN → FLUENTOC → FLUENTOC.CL
+  -->
+
+  <!-- CONTROL DE GESTIÓN box (top=510, bottom=562) -->
+  <div class="box" style="width:185px; height:52px; left:358px; top:510px;">
+    CONTROL DE<br>GESTIÓN
+  </div>
+
+  <!-- FLUENTOC hexagon (top=576, bottom=668, center-x=450) -->
+  <div class="hex" style="width:82px; height:92px; left:409px; top:576px;">
+    FLUENTOC
+  </div>
+
+  <!-- FLUENTOC.CL label (top=682, bottom=718) -->
+  <div class="box box--gold" style="width:155px; height:36px; left:373px; top:682px;">
+    FLUENTOC.CL
+  </div>
+
+  <!-- ═══════════════ LEFT BRANCH ═══════════════ -->
+  <!--
+    All items centered at y=390.
+    EVA 360 hex  : left=170, top=345, 80×90   → center-y = 345+45 = 390 ✓
+    EVAL DESEMP  : left=255, top=351, 82×78   → center-y = 351+39 = 390 ✓
+    Right edge of EVAL DESEMP = 255+82 = 337  → matches SVG line endpoint ✓
+    URL box spans the pair, centered below both.
+  -->
+
+  <!-- EVA 360 hexagon -->
+  <div class="hex" style="width:80px; height:90px; left:170px; top:345px;">
+    EVA<br>360
+  </div>
+
+  <!-- EVAL. DESEMP. box -->
+  <div class="box" style="width:82px; height:78px; left:255px; top:351px;">
+    EVAL.<br>DESEMP.
+  </div>
+
+  <!-- EVA360.ASCENDA.CL label (centered under the pair) -->
+  <div class="box box--gold" style="width:192px; height:36px; left:162px; top:450px;">
+    EVA360.ASCENDA.CL
+  </div>
+
+  <!-- ═══════════════ RIGHT BRANCH ═══════════════ -->
+  <!--
+    Mirror of left branch.
+    ERP box      : left=563, top=351, 82×78   → center-y = 351+39 = 390 ✓
+    LAUDUS hex   : left=650, top=345, 80×90   → center-y = 345+45 = 390 ✓
+    Left edge of ERP = 563                    → matches SVG line endpoint ✓
+    URL box spans the pair, centered below both.
+  -->
+
+  <!-- ERP box -->
+  <div class="box" style="width:82px; height:78px; left:563px; top:351px;">
+    ERP
+  </div>
+
+  <!-- LAUDUS hexagon -->
+  <div class="hex" style="width:80px; height:90px; left:650px; top:345px;">
+    LAU<br>DUS
+  </div>
+
+  <!-- LAUDUS.CL label (centered under the pair) -->
+  <div class="box box--gold" style="width:167px; height:36px; left:566px; top:450px;">
+    LAUDUS.CL
+  </div>
+
+</div>
+</body>
+</html>
