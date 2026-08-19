@@ -105,6 +105,15 @@
       font-size: 9px;
       letter-spacing: 1px;
     }
+    a.box--gold {
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity .15s, border-color .15s;
+    }
+    a.box--gold:hover {
+      opacity: .75;
+      border-color: #e0c84a;
+    }
 
     /* ── hexagon ── */
     .hex {
@@ -179,9 +188,9 @@
   -->
 
   <!-- GETPOINT.CL label (top=74, bottom=110) -->
-  <div class="box box--gold" style="width:155px; height:36px; left:373px; top:74px;">
+  <a class="box box--gold" href="https://www.getpoint.cl/" target="_blank" rel="noopener" style="width:155px; height:36px; left:373px; top:74px;">
     GETPOINT.CL
-  </div>
+  </a>
 
   <!-- GET POINT hexagon (top=121, bottom=213, center-x=450) -->
   <div class="hex" style="width:82px; height:92px; left:409px; top:121px;">
@@ -210,9 +219,9 @@
   </div>
 
   <!-- FLUENTOC.CL label (top=682, bottom=718) -->
-  <div class="box box--gold" style="width:155px; height:36px; left:373px; top:682px;">
+  <a class="box box--gold" href="https://fluentoc.com/" target="_blank" rel="noopener" style="width:155px; height:36px; left:373px; top:682px;">
     FLUENTOC.CL
-  </div>
+  </a>
 
   <!-- ═══════════════ LEFT BRANCH ═══════════════ -->
   <!--
@@ -233,10 +242,10 @@
     EVAL.<br>DESEMP.
   </div>
 
-  <!-- EVA360.ASCENDA.CL label (centered under the pair) -->
-  <div class="box box--gold" style="width:192px; height:36px; left:162px; top:450px;">
+  <!-- EVA360.ASCENDA.CL label (centered under the pair, top=472 → gap 37px from hex bottom 435) -->
+  <a class="box box--gold" href="https://eva360.ascenda.cl/" target="_blank" rel="noopener" style="width:192px; height:36px; left:162px; top:472px;">
     EVA360.ASCENDA.CL
-  </div>
+  </a>
 
   <!-- ═══════════════ RIGHT BRANCH ═══════════════ -->
   <!--
@@ -247,20 +256,20 @@
     URL box spans the pair, centered below both.
   -->
 
-  <!-- ERP box -->
-  <div class="box" style="width:82px; height:78px; left:563px; top:351px;">
+  <!-- ERP box (height=56, top=362 → center-y=362+28=390 ✓, bottom=418) -->
+  <div class="box" style="width:82px; height:56px; left:563px; top:362px;">
     ERP
   </div>
 
-  <!-- LAUDUS hexagon -->
+  <!-- LAUDUS hexagon (unchanged, center-y=345+45=390 ✓, bottom=435) -->
   <div class="hex" style="width:80px; height:90px; left:650px; top:345px;">
     LAU<br>DUS
   </div>
 
-  <!-- LAUDUS.CL label (centered under the pair) -->
-  <div class="box box--gold" style="width:167px; height:36px; left:566px; top:450px;">
+  <!-- LAUDUS.CL label (top=472 → gap 37px from hex bottom 435) -->
+  <a class="box box--gold" href="https://laudus.cl/" target="_blank" rel="noopener" style="width:167px; height:36px; left:566px; top:472px;">
     LAUDUS.CL
-  </div>
+  </a>
 
 </div>
 </body>
