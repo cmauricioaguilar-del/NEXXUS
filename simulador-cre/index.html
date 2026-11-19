@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de impacto de la Generación Distribuida – CRE R.L.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f4f5f7; --surface:#fcfcfb; --border:#dde1e6;
+    --ink:#0b0b0b; --ink2:#52514e; --ink3:#7a7a76;
+    --navy:#1f3a5f; --accent:#2a78d6;
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  header{background:var(--navy);color:#fff;padding:20px 28px}
+  header .kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+  header h1{margin:4px 0 4px;font-size:22px;font-weight:650}
+  header p{margin:0;opacity:.85;font-size:13px;max-width:900px}
+  .wrap{display:grid;grid-template-columns:340px 1fr;gap:20px;padding:20px 28px;max-width:1500px;margin:0 auto}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr;padding:14px}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+  aside .panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  @media (max-width:980px){aside .panel{position:static;max-height:none}}
+  h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
+  h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin:18px 0 8px;border-top:1px solid var(--border);padding-top:14px}
+  h3:first-of-type{border-top:none;padding-top:0;margin-top:6px}
+  .btns{display:flex;flex-wrap:wrap;gap:6px}
+  button{font:inherit;font-size:12.5px;border:1px solid var(--border);background:#fff;color:var(--ink);padding:6px 10px;border-radius:6px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .ctl{margin:10px 0}
+  .ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .ctl label{font-size:12.5px;color:var(--ink2)}
+  .ctl output{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;white-space:nowrap}
+  .ctl .hint{font-size:11.5px;color:var(--ink3);margin-top:2px}
+  input[type=range]{width:100%;accent-color:var(--navy);margin:4px 0 0}
+  select{width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid var(--border);border-radius:6px;background:#fff;margin-top:4px}
+  .chk{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink2);margin:10px 0}
+  .mechbox{display:none}.mechbox.show{display:block}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (max-width:1200px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+  .kpi .lab{font-size:12px;color:var(--ink2)}
+  .kpi .val{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums;margin:2px 0;color:var(--ink)}
+  .kpi .sub{font-size:12px;color:var(--ink3)}
+  .kpi .delta{font-size:12px;font-weight:600}
+  .up{color:#b3261e}.down{color:#1a7f37}
+  .mechtag{display:inline-block;background:#e8eef6;color:var(--navy);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;margin-bottom:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  @media (max-width:1200px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:16px}
+  .grid2 .card{margin-top:0}
+  .card h2{margin-bottom:2px}
+  .card .note{font-size:12px;color:var(--ink3);margin:0 0 10px}
+  .chartbox{position:relative;height:300px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin:0 0 8px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+  .legend i.sq{height:10px;width:10px;border-radius:2px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  thead th{background:#eef1f5;color:var(--navy);font-weight:600;position:sticky;top:0}
+  tfoot td{font-weight:650;border-top:2px solid var(--navy)}
+  .tablewrap{overflow:auto}
+  .compare td.sel{font-weight:700;background:#f3f7fc}
+  details{font-size:12.5px;color:var(--ink2)}
+  details summary{cursor:pointer;font-weight:600;color:var(--navy)}
+  footer{max-width:1500px;margin:0 auto;padding:4px 28px 28px;font-size:11.5px;color:var(--ink3)}
+  .formula{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f3f4f6;padding:8px 10px;border-radius:6px;white-space:pre-wrap;color:var(--ink)}
+  #gate{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+  #gate form{background:#fff;border-radius:12px;padding:28px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  #gate .kicker{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+  #gate h2{font-size:18px;margin:4px 0 18px}
+  #gate label{display:block;font-size:12.5px;color:var(--ink2);margin:10px 0 4px}
+  #gate input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--border);border-radius:6px}
+  #gate input:focus{outline:2px solid var(--accent);border-color:transparent}
+  #gate button{width:100%;margin-top:18px;background:var(--navy);color:#fff;border:none;padding:10px;font-size:14px;font-weight:600}
+  #gate .err{color:#b3261e;font-size:12.5px;min-height:18px;margin-top:10px}
+  #gate .foot{font-size:11.5px;color:var(--ink3);margin-top:14px}
+  body.locked > header, body.locked > .wrap, body.locked > footer{display:none}
+  body.locked{overflow:hidden}
+</style>
+</head>
+<body class="locked">
+<div id="gate"><form id="gateForm" autocomplete="on">
+  <div class="kicker">Nexxus Consulting · Acceso restringido</div>
+  <h2>Simulador de impacto de la Generación Distribuida – CRE R.L.</h2>
+  <label for="gu">Usuario</label><input id="gu" name="username" autocomplete="username" required>
+  <label for="gp">Contraseña</label><input id="gp" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">Ingresar</button>
+  <div class="err" id="gerr"></div>
+  <div class="foot">Si no tiene credenciales, solicítelas a Nexxus Consulting.</div>
+</form></div>
+<header>
+  <div class="kicker"><a href="../#proyectos" style="color:#fff;text-decoration:none;opacity:.9">← NEXXUS CONSULTING</a> · Herramienta de análisis</div>
+  <h1>Simulador de impacto de la Generación Distribuida en CRE R.L. (2026–2035)</h1>
+  <p>Mueva los supuestos para ver cómo cambian la potencia instalada, la reducción del margen de distribución y el subsidio cruzado, y compare mecanismos de retribución alternativos a la medición neta. Valores iniciales: escenario moderado del informe preliminar de noviembre de 2026.</p>
+</header>
+
+<div class="wrap">
+<aside>
+ <div class="panel">
+  <h2>Supuestos</h2>
+  <div class="btns" style="margin-bottom:6px">
+    <button id="pInforme" class="on" title="Parámetros del informe preliminar">Informe original</button>
+    <button id="pRevision" title="Fc 100 % y demanda máxima departamental CNDC">Ajustes de la revisión</button>
+  </div>
+
+  <h3>Crecimiento</h3>
+  <div class="btns" id="scen">
+    <button data-g="10">Conservador</button><button data-g="25" class="on">Moderado</button><button data-g="40">Acelerado</button>
+  </div>
+  <div class="ctl"><div class="row"><label for="g">Crecimiento anual de solicitudes</label><output id="o_g"></output></div><input type="range" id="g" min="0" max="60" step="1"></div>
+  <div class="ctl"><div class="row"><label for="sol0">Solicitudes estimadas 2026</label><output id="o_sol0"></output></div><input type="range" id="sol0" min="300" max="1200" step="1"></div>
+  <div class="ctl"><div class="row"><label for="conc">Tasa de concreción</label><output id="o_conc"></output></div><input type="range" id="conc" min="30" max="100" step="1"></div>
+  <div class="ctl"><div class="row"><label for="kw">Potencia media por proyecto</label><output id="o_kw"></output></div><input type="range" id="kw" min="5" max="60" step="0.005"><div class="hint">Histórico: 10.803 kW / 704 proyectos = 15,35 kW</div></div>
+  <div class="ctl"><div class="row"><label for="p0">Potencia instalada al cierre de 2026</label><output id="o_p0"></output></div><input type="range" id="p0" min="8" max="20" step="0.1"></div>
+
+  <h3>Energía y tarifa</h3>
+  <div class="ctl"><div class="row"><label for="y">Producción específica</label><output id="o_y"></output></div><input type="range" id="y" min="1100" max="1800" step="10"></div>
+  <div class="ctl"><div class="row"><label for="fc">Fracción que reduce facturación (Fc)</label><output id="o_fc"></output></div><input type="range" id="fc" min="60" max="100" step="1"></div>
+  <div class="ctl"><div class="row"><label for="te">Cargo variable de energía (Te)</label><output id="o_te"></output></div><input type="range" id="te" min="0.20" max="0.80" step="0.01"></div>
+  <div class="ctl"><div class="row"><label for="ce">Costo variable evitado (Ce)</label><output id="o_ce"></output></div><input type="range" id="ce" min="0.05" max="0.40" step="0.01"></div>
+
+  <h3>Mecanismo de retribución</h3>
+  <select id="mech">
+    <option value="nm">Medición neta (vigente)</option>
+    <option value="nb">Facturación neta (net billing)</option>
+    <option value="fb">Cargo por uso de red sobre lo compensado</option>
+    <option value="cd">Costo por disponibilidad de red</option>
+  </select>
+  <div class="ctl"><div class="row"><label for="start">Entrada en vigor</label><output id="o_start"></output></div><input type="range" id="start" min="2027" max="2033" step="1"><div class="hint">Aplica a los mecanismos alternativos</div></div>
+  <label class="chk"><input type="checkbox" id="grand"> Solo nuevas conexiones (respeta las instalaciones existentes a la fecha de entrada en vigor)</label>
+  <div class="ctl"><div class="row"><label for="s">Fracción autoconsumida</label><output id="o_s"></output></div><input type="range" id="s" min="10" max="90" step="1"><div class="hint">Supuesto: medir con medidores bidireccionales</div></div>
+  <div class="mechbox" id="box_fb">
+    <div class="ctl"><div class="row"><label for="d">Componente de distribución dentro de Te</label><output id="o_d"></output></div><input type="range" id="d" min="10" max="80" step="1"></div>
+    <div class="ctl"><div class="row"><label for="fbmax">Cargo final sobre ese componente</label><output id="o_fbmax"></output></div><input type="range" id="fbmax" min="15" max="100" step="5"><div class="hint">Gradual: +15 puntos por año (como Brasil)</div></div>
+  </div>
+  <div class="mechbox" id="box_cd">
+    <div class="ctl"><div class="row"><label for="cdv">Cargo por disponibilidad</label><output id="o_cdv"></output></div><input type="range" id="cdv" min="0" max="20" step="0.5"></div>
+  </div>
+
+  <h3>Referencias</h3>
+  <div class="ctl"><label for="dem">Demanda máxima de referencia</label>
+    <select id="dem"><option value="1964">1.964 MW (dato del informe)</option><option value="859.4">859,4 MW (CNDC 2025, departamental)</option><option value="1759.7">1.759,7 MW (CNDC 2025, nacional)</option></select></div>
+  <div class="ctl"><div class="row"><label for="r">Tasa de descuento (VPN)</label><output id="o_r"></output></div><input type="range" id="r" min="0" max="15" step="0.5"></div>
+  <div class="ctl"><div class="row"><label for="cons">Consumo de un cliente típico sin GD</label><output id="o_cons"></output></div><input type="range" id="cons" min="50" max="600" step="10"></div>
+ </div>
+</aside>
+
+<main>
+  <span class="mechtag" id="mechtag"></span>
+  <div class="kpis">
+    <div class="kpi"><div class="lab">Potencia instalada 2035</div><div class="val" id="k_p"></div><div class="sub" id="k_pen"></div></div>
+    <div class="kpi"><div class="lab">Reducción del margen en 2035</div><div class="val" id="k_i35"></div><div class="delta" id="k_i35d"></div></div>
+    <div class="kpi"><div class="lab">Acumulado 2027–2035</div><div class="val" id="k_acc"></div><div class="sub" id="k_vpn"></div></div>
+    <div class="kpi"><div class="lab">Subsidio cruzado 2035</div><div class="val" id="k_sub"></div><div class="sub" id="k_subm"></div></div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h2>Reducción anual del margen por mecanismo</h2>
+      <p class="note">Millones de bolivianos constantes de 2026. Mismos supuestos de crecimiento y tarifa para los cuatro.</p>
+      <div class="legend" id="lgMech"></div>
+      <div class="chartbox"><canvas id="cMech"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Potencia instalada acumulada</h2>
+      <p class="note">MW al cierre de cada año. La línea fina es el escenario moderado del informe, como referencia.</p>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Simulación actual</span><span><i style="background:#9aa3ad"></i>Informe (moderado)</span></div>
+      <div class="chartbox"><canvas id="cPow"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>¿Qué supuesto pesa más?</h2>
+      <p class="note">Cambio en la reducción del margen de 2035 (mecanismo seleccionado) si cada supuesto baja o sube un 20 %, con el resto fijo.</p>
+      <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>Supuesto −20 %</span><span><i class="sq" style="background:var(--s2)"></i>Supuesto +20 %</span></div>
+      <div class="chartbox"><canvas id="cTor"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Comparación de mecanismos</h2>
+      <p class="note">Con los supuestos actuales. La fila resaltada es el mecanismo seleccionado.</p>
+      <div class="tablewrap"><table class="compare"><thead><tr><th>Mecanismo</th><th>2035 (MM Bs)</th><th>Acumulado (MM Bs)</th><th>VPN (MM Bs)</th><th>vs. medición neta</th></tr></thead><tbody id="tCmp"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Detalle anual – mecanismo seleccionado</h2>
+    <p class="note">Producción calculada con la potencia promedio de cada año. Montos en millones de bolivianos constantes.</p>
+    <div class="tablewrap"><table><thead><tr><th>Año</th><th>Solicitudes</th><th>Nueva potencia (MW)</th><th>Potencia cierre (MW)</th><th>Producción (GWh)</th><th>Ingresos no percibidos</th><th>Compra evitada</th><th>Recuperación del mecanismo</th><th>Reducción del margen</th><th>Subsidio (Bs/kWh)</th></tr></thead><tbody id="tDet"></tbody><tfoot id="tFoot"></tfoot></table></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Cómo calcula el simulador</summary>
+      <p>Replica las ecuaciones del informe preliminar y agrega los mecanismos alternativos y el subsidio cruzado.</p>
+      <div class="formula">Potencia nueva (MW) = solicitudes × concreción × potencia media / 1.000
+Producción (kWh) = potencia promedio del año (MW) × 1.000 × producción específica
+
+Medición neta:      reducción = producción × (Fc × Te − Ce)
+Facturación neta:   reducción = producción × autoconsumo × (Te − Ce)
+                    (lo inyectado se paga al costo evitado: efecto neutro para CRE)
+Cargo por uso de red: reducción = medición neta − producción × (1 − autoconsumo) × Fc × Te × componente distribución × cargo del año
+                    (cargo del año sube 15 puntos por año desde la entrada en vigor hasta el cargo final)
+Costo por disponibilidad: reducción = medición neta − potencia promedio (kW) × cargo × 12
+
+Subsidio cruzado (Bs/kWh) = reducción del margen / (ventas 2025 − energía compensada)
+VPN = Σ reducción / (1 + tasa)^(año − 2026)</div>
+      <p><strong>Límites.</strong> Los cargos, costos evitados, fracción de autoconsumo y componente de distribución son supuestos analíticos, no tarifas oficiales de CRE. No incluye pérdidas, cargos de potencia, degradación de paneles, inflación ni efecto del mecanismo sobre el ritmo de adopción. Ventas de referencia: 3.623,7 GWh (CRE Área Integrada 2025, Anuario AETN). Los mecanismos alternativos requieren autorización de la AETN.</p>
+    </details>
+  </div>
+</main>
+</div>
+<footer>Nexxus Consulting · Simulación preliminar para análisis; no constituye proyección oficial de CRE R.L. · Noviembre de 2026</footer>
+
+<script>
+// MODEL START
+const YEARS=[2027,2028,2029,2030,2031,2032,2033,2034,2035];
+const SALES_GWH=3623.7;
+function simulate(p, mech){
+  let sol=p.sol0, P=p.p0, rows=[];
+  // installed power at end of (start-1) for grandfathering
+  let Pbase=null;
+  if(p.start<=2026) Pbase=p.p0;
+  let fbYearIdx=0;
+  for(const yr of YEARS){
+    if(yr===p.start && Pbase===null) Pbase=P;
+    sol=sol*(1+p.g);
+    const nw=sol*p.conc*p.kw/1000;
+    const Pend=P+nw, Pavg=(P+Pend)/2;
+    const prod=Pavg*1000*p.y;                 // kWh
+    const ing=prod*p.fc*p.te, ev=prod*p.ce;
+    const nmLoss=ing-ev;
+    const active=yr>=p.start;
+    // share of production subject to new mechanism
+    let share=1;
+    if(active && p.grand){ share=Pavg>0?Math.max(0,(Pavg-Pbase))/Pavg:0; }
+    if(!active) share=0;
+    let loss=nmLoss, rec=0;
+    if(mech==='nb'){
+      const nbLoss=prod*p.s*(p.te-p.ce);
+      loss=nmLoss*(1-share)+nbLoss*share; rec=nmLoss-loss;
+    } else if(mech==='fb'){
+      const phi=active?Math.min(p.fbmax,0.15*(yr-p.start+1)):0;
+      rec=prod*share*(1-p.s)*p.fc*p.te*p.d*phi; loss=nmLoss-rec;
+    } else if(mech==='cd'){
+      rec=active?Pavg*1000*share*p.cdv*12:0; loss=nmLoss-rec;
+    }
+    const comp=prod*p.fc;                      // kWh compensated
+    const subs=loss/((SALES_GWH*1e6)-comp);    // Bs/kWh
+    rows.push({yr,sol,nw,Pend,prod,ing,ev,rec,loss,subs});
+    P=Pend;
+  }
+  const acc=rows.reduce((a,r)=>a+r.loss,0);
+  const vpn=rows.reduce((a,r)=>a+r.loss/Math.pow(1+p.r,r.yr-2026),0);
+  return {rows,acc,vpn,last:rows[rows.length-1]};
+}
+// MODEL END
+
+const DEF={g:25,sol0:721,conc:70,kw:15.345,p0:13,y:1500,fc:90,te:0.45,ce:0.15,start:2028,s:50,d:40,fbmax:90,cdv:5,r:10,cons:200,dem:'1964',mech:'nm',grand:false};
+const MECH={nm:'Medición neta (vigente)',nb:'Facturación neta',fb:'Cargo por uso de red',cd:'Costo por disponibilidad'};
+const MCOL={nm:'#2a78d6',nb:'#eb6834',fb:'#1baf7a',cd:'#eda100'};
+const $=id=>document.getElementById(id);
+const nf=(v,d=1)=>v.toLocaleString('es-BO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const MM=v=>v/1e6;
+
+const ctlIds=['g','sol0','conc','kw','p0','y','fc','te','ce','start','s','d','fbmax','cdv','r','cons'];
+const fmt={g:v=>nf(v,0)+' %',sol0:v=>nf(v,0),conc:v=>nf(v,0)+' %',kw:v=>nf(v,2)+' kW',p0:v=>nf(v,1)+' MW',y:v=>nf(v,0)+' kWh/kW·año',
+  fc:v=>nf(v,0)+' %',te:v=>nf(v,2)+' Bs/kWh',ce:v=>nf(v,2)+' Bs/kWh',start:v=>String(v),s:v=>nf(v,0)+' %',d:v=>nf(v,0)+' %',fbmax:v=>nf(v,0)+' %',
+  cdv:v=>nf(v,1)+' Bs/kW·mes',r:v=>nf(v,1)+' %',cons:v=>nf(v,0)+' kWh/mes'};
+
+function setAll(o){
+  ctlIds.forEach(k=>{ if(o[k]!==undefined) $(k).value=o[k]; });
+  if(o.dem!==undefined) $('dem').value=o.dem;
+  if(o.mech!==undefined) $('mech').value=o.mech;
+  if(o.grand!==undefined) $('grand').checked=o.grand;
+}
+function params(){
+  const v=k=>parseFloat($(k).value);
+  return {g:v('g')/100,sol0:v('sol0'),conc:v('conc')/100,kw:v('kw'),p0:v('p0'),y:v('y'),fc:v('fc')/100,te:v('te'),ce:v('ce'),
+    start:v('start'),s:v('s')/100,d:v('d')/100,fbmax:v('fbmax')/100,cdv:v('cdv'),r:v('r')/100,cons:v('cons'),dem:v('dem'),grand:$('grand').checked};
+}
+
+Chart.defaults.font.family='system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+Chart.defaults.font.size=12; Chart.defaults.color='#52514e';
+const grid={color:'#e6e8eb'}, nogrid={display:false};
+const tip={backgroundColor:'#0b0b0b',padding:10,titleFont:{weight:'600'},callbacks:{}};
+
+const cMech=new Chart($('cMech'),{type:'line',data:{labels:YEARS,datasets:Object.keys(MECH).map(k=>({label:MECH[k],data:[],borderColor:MCOL[k],backgroundColor:MCOL[k],borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:.15}))},
+  options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{...tip,callbacks:{label:c=>' '+c.dataset.label+': Bs '+nf(c.parsed.y,1)+' MM'}}},
+  scales:{x:{grid:nogrid},y:{grid,beginAtZero:true,title:{display:true,text:'MM Bs'},ticks:{callback:v=>nf(v,0)}}}}});
+const cPow=new Chart($('cPow'),{type:'line',data:{labels:[2026,...YEARS],datasets:[
+  {label:'Simulación actual',data:[],borderColor:'#2a78d6',backgroundColor:'rgba(42,120,214,.10)',fill:true,borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:.15},
+  {label:'Informe (moderado)',data:[],borderColor:'#9aa3ad',borderDash:[5,4],borderWidth:1.5,pointRadius:0,pointHoverRadius:4,tension:.15}]},
+  options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{...tip,callbacks:{label:c=>' '+c.dataset.label+': '+nf(c.parsed.y,1)+' MW'}}},
+  scales:{x:{grid:nogrid},y:{grid,beginAtZero:true,title:{display:true,text:'MW'},ticks:{callback:v=>nf(v,0)}}}}});
+const cTor=new Chart($('cTor'),{type:'bar',data:{labels:[],datasets:[
+  {label:'Supuesto −20 %',data:[],backgroundColor:'#2a78d6',borderRadius:4,borderSkipped:false,barPercentage:.85,categoryPercentage:.8},
+  {label:'Supuesto +20 %',data:[],backgroundColor:'#eb6834',borderRadius:4,borderSkipped:false,barPercentage:.85,categoryPercentage:.8}]},
+  options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tip,callbacks:{label:c=>' '+c.dataset.label+': '+(c.parsed.x>=0?'+':'')+nf(c.parsed.x,1)+' MM Bs'}}},
+  scales:{x:{grid,title:{display:true,text:'Cambio vs. valor actual (MM Bs)'},ticks:{callback:v=>(v>0?'+':'')+nf(v,0)}},y:{grid:nogrid}}}});
+
+const REF=simulate({...DEF,g:.25,conc:.7,fc:.9,s:.5,d:.4,fbmax:.9,r:.1,dem:1964},'nm');
+// legend for mech chart
+$('lgMech').innerHTML=Object.keys(MECH).map(k=>`<span><i style="background:${MCOL[k]}"></i>${MECH[k]}</span>`).join('');
+
+function update(){
+  ctlIds.forEach(k=>{$('o_'+k).textContent=fmt[k](parseFloat($(k).value));});
+  const p=params(), mech=$('mech').value;
+  $('box_fb').classList.toggle('show',mech==='fb');
+  $('box_cd').classList.toggle('show',mech==='cd');
+  const altOn=mech!=='nm';
+  ['start','s','grand'].forEach(id=>{$(id).disabled=!altOn;});
+  $('mechtag').textContent='Mecanismo: '+MECH[mech];
+  const res={}; Object.keys(MECH).forEach(k=>res[k]=simulate(p,k));
+  const R=res[mech], L=R.last;
+  // KPIs
+  $('k_p').textContent=nf(L.Pend,1)+' MW';
+  $('k_pen').textContent=nf(L.Pend/p.dem*100,1)+' % de la demanda máxima de referencia';
+  $('k_i35').textContent='Bs '+nf(MM(L.loss),1)+' MM';
+  const dRef=MM(L.loss)-MM(REF.last.loss);
+  $('k_i35d').innerHTML=Math.abs(dRef)<0.05?'<span style="color:#7a7a76">Igual al informe (Bs 89,5 MM)</span>':`<span class="${dRef>0?'up':'down'}">${dRef>0?'+':'−'}Bs ${nf(Math.abs(dRef),1)} MM vs. informe</span>`;
+  $('k_acc').textContent='Bs '+nf(MM(R.acc),1)+' MM';
+  $('k_vpn').textContent='VPN al '+nf(p.r*100,1)+' %: Bs '+nf(MM(R.vpn),1)+' MM';
+  $('k_sub').textContent=nf(L.subs,3)+' Bs/kWh';
+  $('k_subm').textContent='≈ Bs '+nf(L.subs*p.cons,2)+' al mes por cliente típico ('+nf(L.subs/p.te*100,1)+' % sobre Te)';
+  // charts
+  Object.keys(MECH).forEach((k,i)=>{const ds=cMech.data.datasets[i];ds.data=res[k].rows.map(r=>MM(r.loss));ds.borderWidth=k===mech?3:1.5;ds.borderColor=k===mech?MCOL[k]:MCOL[k]+'99';});
+  cMech.update('none');
+  cPow.data.datasets[0].data=[p.p0,...R.rows.map(r=>r.Pend)];
+  cPow.data.datasets[1].data=[13,...REF.rows.map(r=>r.Pend)];
+  cPow.update('none');
+  // tornado
+  const keys=[['te','Cargo de energía (Te)'],['ce','Costo evitado (Ce)'],['fc','Fracción compensada (Fc)'],['g','Crecimiento de solicitudes'],['conc','Tasa de concreción'],['y','Producción específica'],['kw','Potencia media por proyecto']];
+  if(mech==='nb'||mech==='fb') keys.push(['s','Fracción autoconsumida']);
+  if(mech==='fb') keys.push(['d','Componente de distribución']);
+  if(mech==='cd') keys.push(['cdv','Cargo por disponibilidad']);
+  const base=MM(L.loss);
+  let tor=keys.map(([k,lab])=>{
+    const lo=simulate({...p,[k]:k==='fc'?Math.min(1,p[k]*0.8):p[k]*0.8},mech).last.loss;
+    const hi=simulate({...p,[k]:k==='fc'||k==='s'?Math.min(1,p[k]*1.2):p[k]*1.2},mech).last.loss;
+    return {lab,lo:MM(lo)-base,hi:MM(hi)-base};
+  }).sort((a,b)=>Math.max(Math.abs(b.lo),Math.abs(b.hi))-Math.max(Math.abs(a.lo),Math.abs(a.hi)));
+  cTor.data.labels=tor.map(t=>t.lab);
+  cTor.data.datasets[0].data=tor.map(t=>t.lo);
+  cTor.data.datasets[1].data=tor.map(t=>t.hi);
+  cTor.update('none');
+  // compare table
+  const nm=res.nm;
+  $('tCmp').innerHTML=Object.keys(MECH).map(k=>{const r=res[k];const pct=(r.acc/nm.acc-1)*100;
+    return `<tr class="${k===mech?'':''}"><td class="${k===mech?'sel':''}">${MECH[k]}</td><td class="${k===mech?'sel':''}">${nf(MM(r.last.loss),1)}</td><td class="${k===mech?'sel':''}">${nf(MM(r.acc),1)}</td><td class="${k===mech?'sel':''}">${nf(MM(r.vpn),1)}</td><td class="${k===mech?'sel':''}">${k==='nm'?'—':(pct>0?'+':'−')+nf(Math.abs(pct),0)+' %'}</td></tr>`;}).join('');
+  // detail
+  $('tDet').innerHTML=R.rows.map(r=>`<tr><td>${r.yr}</td><td>${nf(r.sol,0)}</td><td>${nf(r.nw,1)}</td><td>${nf(r.Pend,1)}</td><td>${nf(r.prod/1e6,1)}</td><td>${nf(MM(r.ing),2)}</td><td>${nf(MM(r.ev),2)}</td><td>${nf(MM(r.rec),2)}</td><td><strong>${nf(MM(r.loss),2)}</strong></td><td>${nf(r.subs,3)}</td></tr>`).join('');
+  const s=f=>R.rows.reduce((a,r)=>a+f(r),0);
+  $('tFoot').innerHTML=`<tr><td>Total 2027–35</td><td>${nf(s(r=>r.sol),0)}</td><td>${nf(s(r=>r.nw),1)}</td><td></td><td>${nf(s(r=>r.prod)/1e6,1)}</td><td>${nf(MM(s(r=>r.ing)),2)}</td><td>${nf(MM(s(r=>r.ev)),2)}</td><td>${nf(MM(s(r=>r.rec)),2)}</td><td>${nf(MM(R.acc),2)}</td><td></td></tr>`;
+}
+
+function markPreset(id){['pInforme','pRevision'].forEach(b=>$(b).classList.toggle('on',b===id));}
+function markScen(){const g=$('g').value;document.querySelectorAll('#scen button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));}
+$('pInforme').onclick=()=>{setAll(DEF);markPreset('pInforme');markScen();update();};
+$('pRevision').onclick=()=>{setAll({...DEF,fc:100,dem:'859.4',mech:$('mech').value});markPreset('pRevision');markScen();update();};
+document.querySelectorAll('#scen button').forEach(b=>b.onclick=()=>{$('g').value=b.dataset.g;markScen();update();});
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>{markPreset(null);markScen();update();}));
+setAll(DEF); markScen(); update();
+
+// ACCESS GATE
+const GATE_HASH="77e9b77061a981924cb9fe02b2a6faa249522ed0f57f57d3113c4d7bfb9749b9";
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function unlock(){document.body.classList.remove('locked');$('gate').remove();setTimeout(()=>{[cMech,cPow,cTor].forEach(c=>c.resize());update();},30);}
+try{ if(sessionStorage.getItem('gd_ok')===GATE_HASH) unlock(); }catch(e){}
+if($('gateForm')) $('gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  let h='';
+  try{ h=await sha256($('gu').value.trim().toLowerCase()+':'+$('gp').value); }catch(err){ $('gerr').textContent='Su navegador no permite validar el acceso. Intente con otro navegador.'; return; }
+  if(h===GATE_HASH){ try{sessionStorage.setItem('gd_ok',h);}catch(e){} unlock(); }
+  else { $('gerr').textContent='Usuario o contraseña incorrectos.'; $('gp').value=''; $('gp').focus(); }
+});
+</script>
+</body>
+</html>

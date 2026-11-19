@@ -708,6 +708,46 @@
       line-height: 1.65;
     }
 
+
+    .nav-links a { white-space: nowrap; }
+    @media (max-width: 1500px) { .nav-links { gap: 1.6rem; } }
+
+    /* ── PROYECTOS ESPECIALES (acceso privado) ── */
+    #proyectos { background: var(--navy); border-top: 1px solid rgba(201,168,76,0.12); }
+    .px-gate {
+      margin-top: 2.5rem; max-width: 420px; padding: 2rem;
+      border: 1px solid rgba(201,168,76,0.25); border-top: 2px solid var(--gold);
+      background: rgba(17,34,64,0.6);
+    }
+    .px-gate h3, .px-card h3 {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;
+    }
+    .px-gate label { display: block; font-size: 0.78rem; color: var(--silver); margin: 0.9rem 0 0.35rem; letter-spacing: 0.04em; }
+    .px-gate input {
+      width: 100%; padding: 0.7rem 0.8rem; background: var(--navy); color: var(--white);
+      border: 1px solid rgba(168,180,200,0.3); font-family: 'Barlow', sans-serif; font-size: 0.95rem;
+    }
+    .px-gate input:focus { outline: none; border-color: var(--gold); }
+    .px-btn {
+      display: inline-block; margin-top: 1.4rem; padding: 0.8rem 1.8rem; background: var(--gold); color: var(--navy);
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+      font-size: 0.8rem; border: none; cursor: pointer; text-decoration: none; transition: background 0.2s;
+    }
+    .px-btn:hover { background: var(--gold-light); }
+    .px-err { color: #e88a8a; font-size: 0.8rem; min-height: 1.2rem; margin-top: 0.8rem; }
+    .px-note { font-size: 0.75rem; color: var(--silver); margin-top: 0.6rem; opacity: 0.8; }
+    .px-grid { display: none; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+    .px-grid.open { display: grid; }
+    .px-card {
+      padding: 1.8rem; border: 1px solid rgba(201,168,76,0.15); border-top: 2px solid var(--gold);
+      background: rgba(17,34,64,0.5); display: flex; flex-direction: column;
+    }
+    .px-tag { font-family: 'Barlow Condensed', sans-serif; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--silver); margin-bottom: 0.5rem; }
+    .px-card p { font-size: 0.85rem; color: var(--silver); line-height: 1.65; flex: 1; }
+    .px-logout { background: none; border: none; color: var(--silver); font-size: 0.75rem; cursor: pointer; margin-top: 1.5rem; text-decoration: underline; display: none; }
+    @media (max-width: 900px) { .px-grid { grid-template-columns: 1fr; } }
+
     /* ── CONTACT ── */
     #contact {
       background: var(--navy);
@@ -916,6 +956,7 @@
     <li><a href="#markets">Mercados</a></li>
     <li><a href="#ecosistema">Ecosistema</a></li>
     <li><a href="#network">Red Profesional</a></li>
+    <li><a href="#proyectos">Proyectos</a></li>
     <li><a href="#contact">Contacto</a></li>
     <li><a href="https://contable.nexxus-consulting.com" target="_blank" style="color: var(--gold); font-weight: 600; border: 1px solid var(--gold); padding: 4px 12px; border-radius: 4px;">NX Contable</a></li>
   </ul>
@@ -1675,6 +1716,38 @@
   </div>
 </section>
 
+<!-- ────────────── PROYECTOS ESPECIALES (privado) ────────────── -->
+<section id="proyectos">
+  <div class="section-inner">
+    <div class="section-label">Acceso Clientes</div>
+    <h2>Proyectos <em>especiales</em></h2>
+    <p class="section-intro">
+      Herramientas y modelos desarrollados a medida para nuestros clientes. Acceso restringido con credenciales entregadas por NEXXUS CONSULTING.
+    </p>
+
+    <form class="px-gate" id="pxGate" autocomplete="on">
+      <h3>🔒 Ingreso privado</h3>
+      <label for="pxUser">Usuario</label>
+      <input id="pxUser" name="username" autocomplete="username" required>
+      <label for="pxPass">Contraseña</label>
+      <input id="pxPass" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="px-btn">Ingresar</button>
+      <div class="px-err" id="pxErr"></div>
+      <div class="px-note">¿No tiene credenciales? Solicítelas en la sección Contacto.</div>
+    </form>
+
+    <div class="px-grid" id="pxGrid">
+      <div class="px-card">
+        <div class="px-tag">Sector eléctrico · Bolivia</div>
+        <h3>Simulador de impacto de la Generación Distribuida</h3>
+        <p>Modelo interactivo 2026–2035 para CRE R.L.: potencia instalada, reducción del margen de distribución, subsidio cruzado y comparación de mecanismos de retribución.</p>
+        <div><a class="px-btn" href="simulador-cre/">Abrir</a></div>
+      </div>
+    </div>
+    <button class="px-logout" id="pxOut">Cerrar sesión</button>
+  </div>
+</section>
+
 <!-- ────────────── CONTACT ────────────── -->
 <section id="contact">
   <div class="section-inner">
@@ -1833,5 +1906,24 @@
     el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
     observer.observe(el);
   });
-</script></body>
+</script><script>
+/* Proyectos especiales: acceso privado */
+(function(){
+  var H="77e9b77061a981924cb9fe02b2a6faa249522ed0f57f57d3113c4d7bfb9749b9", KEY="gd_ok";
+  var gate=document.getElementById('pxGate'), grid=document.getElementById('pxGrid'), out=document.getElementById('pxOut');
+  function open(){ gate.style.display='none'; grid.classList.add('open'); out.style.display='inline-block'; }
+  function sha(t){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function(b){ return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join(''); }); }
+  try{ if(sessionStorage.getItem(KEY)===H) open(); }catch(e){}
+  gate.addEventListener('submit', function(e){
+    e.preventDefault();
+    var err=document.getElementById('pxErr');
+    sha(document.getElementById('pxUser').value.trim().toLowerCase()+':'+document.getElementById('pxPass').value).then(function(h){
+      if(h===H){ try{sessionStorage.setItem(KEY,h);}catch(e){} open(); }
+      else { err.textContent='Usuario o contraseña incorrectos.'; document.getElementById('pxPass').value=''; }
+    }).catch(function(){ err.textContent='Su navegador no permite validar el acceso.'; });
+  });
+  out.addEventListener('click', function(){ try{sessionStorage.removeItem(KEY);}catch(e){} location.reload(); });
+})();
+</script>
+</body>
 </html>
