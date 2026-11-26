@@ -371,7 +371,7 @@ document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input
 setAll(DEF); markScen(); update();
 
 // ACCESS GATE
-const GATE_HASH="77e9b77061a981924cb9fe02b2a6faa249522ed0f57f57d3113c4d7bfb9749b9";
+const GATE_HASH="4478cd07acecd1e250ade9393a531c405786b81d2d00b3dd8a809642647d4bd9";
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function unlock(){document.body.classList.remove('locked');$('gate').remove();setTimeout(()=>{[cMech,cPow,cTor].forEach(c=>c.resize());update();},30);}
 try{ if(sessionStorage.getItem('gd_ok')===GATE_HASH) unlock(); }catch(e){}
